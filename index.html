@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý đội bóng & Đội hình sân 7</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.85)), 
+                        url('background.jpg') no-repeat center center fixed;
+            background-size: cover;
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 25px;
+            border: 2px solid #d32f2f;
+        }
+
+        h1 {
+            color: #d32f2f;
+            font-size: 2.2rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 25px;
+            border-bottom: 3px solid #d32f2f;
+            padding-bottom: 10px;
+        }
+
+        /* Layout 2 cột */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 25px;
+        }
+
+        /* Cột trái: Quản lý cầu thủ */
+        .left-col {
+            background: #fff0f0;
+            border-radius: 20px;
+            padding: 20px;
+            border: 2px solid #d32f2f;
+        }
+
+        .left-col h2 {
+            color: #d32f2f;
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        th {
+            background: #d32f2f;
+            color: white;
+            padding: 12px 5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        td {
+            padding: 10px 5px;
+            text-align: center;
+            border-bottom: 1px solid #f0f0f0;
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover {
+            background: #fff3f3;
+        }
+
+        .player-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #d32f2f;
+            background: #eee;
+        }
+
+        .avatar-placeholder {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: #ddd;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #777;
+            font-size: 11px;
+            border: 2px dashed #d32f2f;
+            margin-bottom: 5px;
+        }
+
+        .btn {
+            background: #d32f2f;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+            border: 2px solid #d32f2f;
+            font-size: 0.85rem;
+        }
+
+        .btn:hover {
+            background: white;
+            color: #d32f2f;
+        }
+
+        .btn-small {
+            padding: 4px 8px;
+            font-size: 0.75rem;
+        }
+
+        .btn-outline {
+            background: white;
+            color: #d32f2f;
+        }
+
+        .editable {
+            cursor: text;
+            padding: 5px;
+            border-radius: 5px;
+            transition: 0.2s;
+        }
+
+        .editable:focus {
+            outline: 2px solid #d32f2f;
+            background: #fff9f9;
+        }
+
+        .form-container {
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            border: 2px solid #d32f2f;
+        }
+
+        .form-title {
+            color: #d32f2f;
+            margin-bottom: 12px;
+            font-size: 1.3rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: bold;
+            color: #d32f2f;
+            margin-bottom: 4px;
+            font-size: 0.9rem;
+        }
+
+        .form-group input, .form-group select {
+            padding: 8px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: #d32f2f;
+            outline: none;
+        }
+
+        /* Cột phải: Đội hình */
+        .right-col {
+            background: #fff0f0;
+            border-radius: 20px;
+            padding: 20px;
+            border: 2px solid #d32f2f;
+        }
+
+        .right-col h2 {
+            color: #d32f2f;
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+        }
+
+        /* Sân bóng */
+        .field-container {
+            background: #1a5c1a;
+            background-image: radial-gradient(circle at 20px 20px, #2e7d32 2px, transparent 2px), 
+                              linear-gradient(90deg, transparent 49.9%, #fff 50%, transparent 50.1%);
+            background-size: 40px 40px, 100% 100%;
+            border-radius: 30px;
+            padding: 20px 10px;
+            border: 4px solid #d32f2f;
+            margin-bottom: 20px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.3);
+        }
+
+        .field-title {
+            text-align: center;
+            color: white;
+            text-shadow: 2px 2px 0 #d32f2f;
+            font-weight: bold;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+
+        .formation-grid {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .row {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .position {
+            background: rgba(255, 255, 255, 0.7);
+            border: 3px solid #d32f2f;
+            border-radius: 20px;
+            width: 120px;
+            min-height: 140px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+            box-shadow: 0 4px 0 #8b1e1e;
+            backdrop-filter: blur(2px);
+        }
+
+        .position-label {
+            font-size: 0.8rem;
+            background: #d32f2f;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 50px;
+            margin-bottom: 6px;
+        }
+
+        .position-content {
+            width: 100%;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .empty-slot {
+            color: #d32f2f;
+            font-weight: bold;
+            font-size: 1.2rem;
+            opacity: 0.7;
+        }
+
+        /* Danh sách cầu thủ dạng thẻ (có thể kéo) */
+        .player-card-list {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            border: 2px solid #d32f2f;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .player-card-list h3 {
+            color: #d32f2f;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .player-card {
+            background: #fff0f0;
+            border: 2px solid #d32f2f;
+            border-radius: 12px;
+            padding: 8px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: grab;
+            transition: 0.2s;
+        }
+
+        .player-card:active {
+            cursor: grabbing;
+            opacity: 0.7;
+        }
+
+        .player-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(211, 47, 47, 0.2);
+        }
+
+        .player-avatar-small {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #d32f2f;
+        }
+
+        .avatar-placeholder-small {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #777;
+            font-size: 10px;
+            border: 2px dashed #d32f2f;
+        }
+
+        .player-info {
+            flex: 1;
+        }
+
+        .player-name {
+            font-weight: bold;
+            color: #d32f2f;
+            font-size: 0.95rem;
+        }
+
+        .player-number {
+            font-size: 0.8rem;
+            color: #555;
+        }
+
+        .actions {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .btn-large {
+            padding: 12px 25px;
+            font-size: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚽ QUẢN LÝ ĐỘI BÓNG & ĐỘI HÌNH SÂN 7 (3-2-1)</h1>
+
+        <div class="main-layout">
+            <!-- CỘT TRÁI: QUẢN LÝ CẦU THỦ -->
+            <div class="left-col">
+                <h2>📋 Danh sách cầu thủ</h2>
+                <table id="players-table">
+                    <thead>
+                        <tr>
+                            <th>Ảnh</th>
+                            <th>Tên</th>
+                            <th>Số áo</th>
+                            <th>Bàn thắng</th>
+                            <th>Kiến tạo</th>
+                            <th>Vị trí</th>
+                            <th>Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body"></tbody>
+                </table>
+
+                <div class="form-container">
+                    <h3 class="form-title">➕ Thêm cầu thủ mới</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Tên</label>
+                            <input type="text" id="new-name" placeholder="VD: Nguyễn Văn A">
+                        </div>
+                        <div class="form-group">
+                            <label>Số áo</label>
+                            <input type="number" id="new-number" placeholder="VD: 10">
+                        </div>
+                        <div class="form-group">
+                            <label>Bàn thắng</label>
+                            <input type="number" id="new-goals" value="0" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Kiến tạo</label>
+                            <input type="number" id="new-assists" value="0" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Vị trí</label>
+                            <select id="new-position">
+                                <option value="Thủ môn">Thủ môn</option>
+                                <option value="Hậu vệ">Hậu vệ</option>
+                                <option value="Tiền vệ">Tiền vệ</option>
+                                <option value="Tiền đạo">Tiền đạo</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Ảnh</label>
+                            <input type="file" id="new-avatar" accept="image/*">
+                        </div>
+                        <div class="form-group" style="justify-content: flex-end;">
+                            <button class="btn" id="add-player-btn" style="padding: 10px;">Thêm</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CỘT PHẢI: ĐỘI HÌNH SÂN 7 -->
+            <div class="right-col">
+                <h2>📐 Đội hình sân 7 (3-2-1)</h2>
+
+                <!-- Sân bóng -->
+                <div class="field-container">
+                    <div class="field-title">SÂN 7</div>
+                    <div class="formation-grid">
+                        <!-- Hàng tiền đạo (1) -->
+                        <div class="row">
+                            <div class="position" id="pos-F" data-position="F">
+                                <div class="position-label">TIỀN ĐẠO</div>
+                                <div id="pos-F-content" class="position-content"></div>
+                            </div>
+                        </div>
+                        <!-- Hàng tiền vệ (2) -->
+                        <div class="row">
+                            <div class="position" id="pos-M1" data-position="M1">
+                                <div class="position-label">TIỀN VỆ (TRÁI)</div>
+                                <div id="pos-M1-content" class="position-content"></div>
+                            </div>
+                            <div class="position" id="pos-M2" data-position="M2">
+                                <div class="position-label">TIỀN VỆ (PHẢI)</div>
+                                <div id="pos-M2-content" class="position-content"></div>
+                            </div>
+                        </div>
+                        <!-- Hàng hậu vệ (3) -->
+                        <div class="row">
+                            <div class="position" id="pos-D1" data-position="D1">
+                                <div class="position-label">HẬU VỆ (TRÁI)</div>
+                                <div id="pos-D1-content" class="position-content"></div>
+                            </div>
+                            <div class="position" id="pos-D2" data-position="D2">
+                                <div class="position-label">HẬU VỆ (TRUNG)</div>
+                                <div id="pos-D2-content" class="position-content"></div>
+                            </div>
+                            <div class="position" id="pos-D3" data-position="D3">
+                                <div class="position-label">HẬU VỆ (PHẢI)</div>
+                                <div id="pos-D3-content" class="position-content"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Danh sách cầu thủ dạng thẻ (kéo thả) -->
+                <div class="player-card-list" id="player-list-container">
+                    <h3>📌 Kéo thả cầu thủ vào sân</h3>
+                    <div id="player-list"></div>
+                    <p style="text-align:center; margin-top:8px; color:#d32f2f; font-size:0.9rem;">(Kéo từ đây vào ô hoặc giữa các ô, kéo về đây để bỏ ra)</p>
+                </div>
+
+                <div class="actions">
+                    <button class="btn btn-large" id="save-formation">💾 Lưu đội hình</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ---------- DỮ LIỆU ----------
+        const DEFAULT_PLAYERS = [
+            { id: Date.now() - 10000, name: 'Lê Văn Nam', number: 1, goals: 0, assists: 0, position: 'Thủ môn', avatar: '' },
+            { id: Date.now() - 9000, name: 'Trần Văn Hậu', number: 5, goals: 2, assists: 1, position: 'Hậu vệ', avatar: '' },
+            { id: Date.now() - 8000, name: 'Nguyễn Quang Hải', number: 10, goals: 7, assists: 5, position: 'Tiền vệ', avatar: '' },
+            { id: Date.now() - 7000, name: 'Phạm Văn Đức', number: 7, goals: 4, assists: 3, position: 'Tiền đạo', avatar: '' }
+        ];
+
+        let players = JSON.parse(localStorage.getItem('players')) || DEFAULT_PLAYERS;
+
+        let formation = JSON.parse(localStorage.getItem('formation')) || {
+            F: null, M1: null, M2: null, D1: null, D2: null, D3: null
+        };
+
+        // Hàm lưu
+        function savePlayers() {
+            localStorage.setItem('players', JSON.stringify(players));
+        }
+        function saveFormation() {
+            localStorage.setItem('formation', JSON.stringify(formation));
+        }
+
+        // ---------- RENDER BẢNG (CỘT TRÁI) ----------
+        function renderTable() {
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = '';
+
+            players.forEach((player) => {
+                const tr = document.createElement('tr');
+                tr.dataset.id = player.id;
+
+                // Ảnh
+                const tdAvatar = document.createElement('td');
+                if (player.avatar) {
+                    tdAvatar.innerHTML = `<img src="${player.avatar}" class="player-avatar" alt=""><br>`;
+                } else {
+                    tdAvatar.innerHTML = `<div class="avatar-placeholder">📷</div>`;
+                }
+                tdAvatar.innerHTML += `<button class="btn btn-small btn-outline change-avatar-btn" data-id="${player.id}">Chọn ảnh</button>`;
+                tr.appendChild(tdAvatar);
+
+                // Tên
+                const tdName = document.createElement('td');
+                tdName.contentEditable = true;
+                tdName.classList.add('editable');
+                tdName.dataset.field = 'name';
+                tdName.textContent = player.name;
+                tr.appendChild(tdName);
+
+                // Số áo
+                const tdNumber = document.createElement('td');
+                tdNumber.contentEditable = true;
+                tdNumber.classList.add('editable');
+                tdNumber.dataset.field = 'number';
+                tdNumber.textContent = player.number;
+                tr.appendChild(tdNumber);
+
+                // Bàn thắng
+                const tdGoals = document.createElement('td');
+                tdGoals.contentEditable = true;
+                tdGoals.classList.add('editable');
+                tdGoals.dataset.field = 'goals';
+                tdGoals.textContent = player.goals;
+                tr.appendChild(tdGoals);
+
+                // Kiến tạo
+                const tdAssists = document.createElement('td');
+                tdAssists.contentEditable = true;
+                tdAssists.classList.add('editable');
+                tdAssists.dataset.field = 'assists';
+                tdAssists.textContent = player.assists;
+                tr.appendChild(tdAssists);
+
+                // Vị trí
+                const tdPosition = document.createElement('td');
+                tdPosition.contentEditable = true;
+                tdPosition.classList.add('editable');
+                tdPosition.dataset.field = 'position';
+                tdPosition.textContent = player.position;
+                tr.appendChild(tdPosition);
+
+                // Hành động
+                const tdActions = document.createElement('td');
+                tdActions.innerHTML = `<button class="btn btn-small delete-btn" data-id="${player.id}">Xóa</button>`;
+                tr.appendChild(tdActions);
+
+                tbody.appendChild(tr);
+            });
+
+            // Gắn sự kiện xóa
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = Number(e.target.dataset.id);
+                    players = players.filter(p => p.id !== id);
+                    // Xóa khỏi formation nếu có
+                    for (let key in formation) {
+                        if (formation[key] === id) formation[key] = null;
+                    }
+                    savePlayers();
+                    saveFormation();
+                    renderTable();
+                    renderPlayerCards();
+                    renderFormation();
+                });
+            });
+
+            // Gắn sự kiện đổi ảnh
+            document.querySelectorAll('.change-avatar-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = Number(e.target.dataset.id);
+                    const input = document.createElement('input');
+                    input.type = 'file';
+                    input.accept = 'image/*';
+                    input.onchange = (event) => {
+                        const file = event.target.files[0];
+                        if (file) {
+                            const reader = new FileReader();
+                            reader.onload = (e) => {
+                                const player = players.find(p => p.id === id);
+                                if (player) {
+                                    player.avatar = e.target.result;
+                                    savePlayers();
+                                    renderTable();
+                                    renderPlayerCards();
+                                    renderFormation(); // ảnh cũng hiển thị trong sân
+                                }
+                            };
+                            reader.readAsDataURL(file);
+                        }
+                    };
+                    input.click();
+                });
+            });
+        }
+
+        // Xử lý sửa trực tiếp (blur)
+        document.addEventListener('blur', (e) => {
+            if (e.target.classList.contains('editable')) {
+                const td = e.target;
+                const tr = td.closest('tr');
+                if (!tr) return;
+                const playerId = Number(tr.dataset.id);
+                const field = td.dataset.field;
+                const newValue = td.textContent.trim();
+
+                const player = players.find(p => p.id === playerId);
+                if (player && player[field] !== undefined) {
+                    if (field === 'number' || field === 'goals' || field === 'assists') {
+                        const num = parseInt(newValue);
+                        if (!isNaN(num)) player[field] = num;
+                        else td.textContent = player[field];
+                    } else {
+                        player[field] = newValue;
+                    }
+                    savePlayers();
+                    renderPlayerCards(); // cập nhật tên, số áo bên phải
+                    renderFormation(); // cập nhật nếu đang trong sân
+                }
+            }
+        }, true);
+
+        // ---------- RENDER DANH SÁCH THẺ BÊN PHẢI (CÓ THỂ KÉO) ----------
+        function renderPlayerCards() {
+            const listDiv = document.getElementById('player-list');
+            listDiv.innerHTML = '';
+
+            players.forEach(player => {
+                const card = document.createElement('div');
+                card.className = 'player-card';
+                card.draggable = true;
+                card.dataset.id = player.id;
+
+                if (player.avatar) {
+                    card.innerHTML += `<img src="${player.avatar}" class="player-avatar-small">`;
+                } else {
+                    card.innerHTML += `<div class="avatar-placeholder-small">📷</div>`;
+                }
+
+                card.innerHTML += `<div class="player-info">
+                    <div class="player-name">${player.name}</div>
+                    <div class="player-number">#${player.number}</div>
+                </div>`;
+
+                card.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', player.id);
+                    e.dataTransfer.effectAllowed = 'move';
+                });
+
+                listDiv.appendChild(card);
+            });
+        }
+
+        // ---------- RENDER SÂN (CÁC Ô VỊ TRÍ) ----------
+        function renderFormation() {
+            for (let pos in formation) {
+                const contentDiv = document.getElementById(`pos-${pos}-content`);
+                if (!contentDiv) continue;
+
+                const playerId = formation[pos];
+                const player = players.find(p => p.id === playerId);
+
+                if (player) {
+                    const card = document.createElement('div');
+                    card.className = 'player-card';
+                    card.draggable = true;
+                    card.dataset.id = player.id;
+
+                    if (player.avatar) {
+                        card.innerHTML += `<img src="${player.avatar}" class="player-avatar-small">`;
+                    } else {
+                        card.innerHTML += `<div class="avatar-placeholder-small">📷</div>`;
+                    }
+
+                    card.innerHTML += `<div class="player-info">
+                        <div class="player-name">${player.name}</div>
+                        <div class="player-number">#${player.number}</div>
+                    </div>`;
+
+                    card.addEventListener('dragstart', (e) => {
+                        e.dataTransfer.setData('text/plain', player.id);
+                        e.dataTransfer.effectAllowed = 'move';
+                    });
+
+                    contentDiv.innerHTML = '';
+                    contentDiv.appendChild(card);
+                } else {
+                    contentDiv.innerHTML = '<div class="empty-slot">⚪</div>';
+                }
+            }
+        }
+
+        // ---------- XỬ LÝ KÉO THẢ ----------
+        function handleDropToPosition(e, positionKey) {
+            e.preventDefault();
+            const playerId = Number(e.dataTransfer.getData('text/plain'));
+            if (!playerId) return;
+            if (!players.some(p => p.id === playerId)) return;
+
+            // Xóa cầu thủ khỏi vị trí cũ nếu có
+            for (let key in formation) {
+                if (formation[key] === playerId) formation[key] = null;
+            }
+            formation[positionKey] = playerId;
+
+            renderFormation();
+            saveFormation();
+        }
+
+        function handleDropToList(e) {
+            e.preventDefault();
+            const playerId = Number(e.dataTransfer.getData('text/plain'));
+            if (!playerId) return;
+
+            for (let key in formation) {
+                if (formation[key] === playerId) formation[key] = null;
+            }
+
+            renderFormation();
+            saveFormation();
+        }
+
+        // Gắn sự kiện drop cho các ô vị trí
+        document.querySelectorAll('.position').forEach(posDiv => {
+            const positionKey = posDiv.dataset.position;
+            posDiv.addEventListener('dragover', (e) => e.preventDefault());
+            posDiv.addEventListener('drop', (e) => handleDropToPosition(e, positionKey));
+        });
+
+        // Gắn sự kiện drop cho khu vực danh sách thẻ (để loại cầu thủ khỏi sân)
+        const listContainer = document.getElementById('player-list-container');
+        listContainer.addEventListener('dragover', (e) => e.preventDefault());
+        listContainer.addEventListener('drop', (e) => handleDropToList(e));
+
+        // Nút lưu đội hình (thực chất đã tự động lưu, chỉ thông báo)
+        document.getElementById('save-formation').addEventListener('click', () => {
+            saveFormation();
+            alert('Đã lưu đội hình!');
+        });
+
+        // Thêm cầu thủ mới
+        document.getElementById('add-player-btn').addEventListener('click', () => {
+            const name = document.getElementById('new-name').value.trim();
+            const number = parseInt(document.getElementById('new-number').value);
+            const goals = parseInt(document.getElementById('new-goals').value) || 0;
+            const assists = parseInt(document.getElementById('new-assists').value) || 0;
+            const position = document.getElementById('new-position').value;
+            const avatarFile = document.getElementById('new-avatar').files[0];
+
+            if (!name || isNaN(number)) {
+                alert('Vui lòng nhập tên và số áo hợp lệ!');
+                return;
+            }
+
+            const newPlayer = {
+                id: Date.now(),
+                name,
+                number,
+                goals,
+                assists,
+                position,
+                avatar: ''
+            };
+
+            if (avatarFile) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    newPlayer.avatar = e.target.result;
+                    players.push(newPlayer);
+                    savePlayers();
+                    renderTable();
+                    renderPlayerCards();
+                    // Xóa form
+                    document.getElementById('new-name').value = '';
+                    document.getElementById('new-number').value = '';
+                    document.getElementById('new-goals').value = '0';
+                    document.getElementById('new-assists').value = '0';
+                    document.getElementById('new-position').value = 'Thủ môn';
+                    document.getElementById('new-avatar').value = '';
+                };
+                reader.readAsDataURL(avatarFile);
+            } else {
+                players.push(newPlayer);
+                savePlayers();
+                renderTable();
+                renderPlayerCards();
+                // Xóa form
+                document.getElementById('new-name').value = '';
+                document.getElementById('new-number').value = '';
+                document.getElementById('new-goals').value = '0';
+                document.getElementById('new-assists').value = '0';
+                document.getElementById('new-position').value = 'Thủ môn';
+                document.getElementById('new-avatar').value = '';
+            }
+        });
+
+        // Khởi tạo tất cả
+        renderTable();
+        renderPlayerCards();
+        renderFormation();
+    </script>
+</body>
+</html>
